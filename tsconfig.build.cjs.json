@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "Node16",
+    "moduleResolution": "node16",
+    "outDir": "./dist/cjs",
+    "declaration": true,
+    "types": ["node"]
+  },
+  "include": ["index.ts", "cli.ts"],
+  "exclude": ["node_modules", "dist", "dist-test", "test"]
+}
