@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node-version: [20, 22, 24]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - run: yarn build
+      - run: yarn test
+      - name: Verify CJS and ESM exports
+        run: |
+          node -e "const pkg = require('.'); if (typeof pkg.jsonToFsStructure !== 'function') process.exit(1);"
+          node --input-type=module -e "import { jsonToFsStructure } from './dist/esm/index.js'; if (typeof jsonToFsStructure !== 'function') process.exit(1);"
+
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - run: yarn test:coverage
+      - run: yarn lint
+      - run: yarn format:check
+      - run: yarn audit

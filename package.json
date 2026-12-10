@@ -2,17 +2,56 @@
   "name": "json-to-fs-structure",
   "version": "2.0.0",
   "description": "A simple module that takes a simple JSON file and produces the properties as a file structure in the same directory or given directory.",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "main": "dist/cjs/index.js",
+  "types": "dist/cjs/index.d.ts",
+  "bin": {
+    "json-to-fs-structure": "dist/cjs/cli.js"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    }
+  },
   "files": [
     "dist"
   ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
-    "build": "tsc",
-    "pretest": "yarn build",
+    "build": "node scripts/build.mjs",
+    "build:test": "node scripts/build.mjs --test",
+    "pretest": "yarn build:test",
     "prepublishOnly": "yarn build",
-    "test": "jest dist/test/index.test.js",
-    "format": "yarn eslint . --fix"
+    "test": "jest",
+    "test:coverage": "yarn build:test && jest --coverage",
+    "lint": "eslint .",
+    "format": "prettier --write . && yarn eslint . --fix",
+    "format:check": "prettier --check ."
+  },
+  "jest": {
+    "testMatch": [
+      "<rootDir>/dist-test/test/**/*.test.js"
+    ],
+    "collectCoverageFrom": [
+      "dist-test/index.js",
+      "dist-test/cli.js"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "statements": 90,
+        "branches": 85,
+        "functions": 90,
+        "lines": 90
+      }
+    }
   },
   "keywords": [
     "filesystem",
@@ -39,6 +78,10 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/eldavojohn/json-to-fs-structure.git"
+  },
+  "homepage": "https://github.com/eldavojohn/json-to-fs-structure#readme",
+  "bugs": {
+    "url": "https://github.com/eldavojohn/json-to-fs-structure/issues"
   },
   "publishConfig": {
     "access": "public"

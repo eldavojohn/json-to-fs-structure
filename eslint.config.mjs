@@ -3,7 +3,7 @@ import eslintPluginPrettierRecommended from "eslint-plugin-prettier/recommended"
 import globals from "globals";
 
 export default defineConfig([
-  globalIgnores(["dist/**"]),
+  globalIgnores(["dist/**", "dist-test/**"]),
   eslintPluginPrettierRecommended,
   {
     languageOptions: {
